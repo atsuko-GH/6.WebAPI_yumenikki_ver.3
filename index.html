@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>みんなの夢日記</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="header">
+    <h1>🌙 みんなの夢日記</h1>
+    <!-- 今使っている人のニックネーム（JSで入れる） -->
+    <p class="user-bar">
+      👤 <span id="user-name"></span> さん
+      <button type="button" id="change-name" class="change-name-btn">変更</button>
+    </p>
+  </header>
+
+  <main class="container">
+
+    <!-- ===================== 記録画面 ===================== -->
+    <section class="card">
+      <h2>今日の夢を記録</h2>
+
+      <!-- 日付（JSで今日の日付を初期値に入れる） -->
+      <div class="form-row">
+        <label class="form-label" for="dream-date">日付</label>
+        <div class="form-content">
+          <input type="date" id="dream-date" class="input">
+        </div>
+      </div>
+
+      <!-- 夢の気分（1つだけ選ぶ） -->
+      <div class="form-row">
+        <span class="form-label">夢の気分</span>
+        <div class="form-content" id="mood-buttons">
+          <!-- 夢を見なかった・覚えていない日用。選ぶと夢の内容の欄は入力しなくてよくなる -->
+          <button type="button" class="mood-btn" data-value="💤"><span class="emoji">💤</span>忘れた</button>
+          <button type="button" class="mood-btn" data-value="😊"><span class="emoji">😊</span>楽しい</button>
+          <button type="button" class="mood-btn" data-value="😨"><span class="emoji">😨</span>怖い</button>
+          <button type="button" class="mood-btn" data-value="😢"><span class="emoji">😢</span>悲しい</button>
+          <button type="button" class="mood-btn" data-value="😳"><span class="emoji">😳</span>恥ずかしい</button>
+          <button type="button" class="mood-btn" data-value="🤔"><span class="emoji">🤔</span>不思議</button>
+          <button type="button" class="mood-btn" data-value="😐"><span class="emoji">😐</span>普通</button>
+          <button type="button" class="mood-btn" data-value="❓"><span class="emoji">❓</span>その他</button>
+        </div>
+      </div>
+
+      <!-- 鮮明さ（★1〜5） -->
+      <div class="form-row dream-detail">
+        <span class="form-label">鮮明さ</span>
+        <div class="form-content" id="clarity-stars">
+          <button type="button" class="star" data-value="1">★</button>
+          <button type="button" class="star" data-value="2">★</button>
+          <button type="button" class="star" data-value="3">★</button>
+          <button type="button" class="star" data-value="4">★</button>
+          <button type="button" class="star" data-value="5">★</button>
+        </div>
+      </div>
+
+      <!-- 場所（複数選択。ボタンはJSで作る） -->
+      <div class="form-row dream-detail">
+        <span class="form-label">場所</span>
+        <div class="form-content">
+          <div class="option-list" id="place-options"></div>
+          <button type="button" class="add-btn" data-category="places">＋追加</button>
+          <div class="add-form hidden" data-category="places">
+            <input type="text" class="input add-input" placeholder="例）プール">
+            <button type="button" class="add-submit">追加</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 登場人物（複数選択。ボタンはJSで作る） -->
+      <div class="form-row dream-detail">
+        <span class="form-label">登場人物</span>
+        <div class="form-content">
+          <div class="option-list" id="people-options"></div>
+          <button type="button" class="add-btn" data-category="people">＋追加</button>
+          <div class="add-form hidden" data-category="people">
+            <input type="text" class="input add-input" placeholder="例）先生">
+            <button type="button" class="add-submit">追加</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 出来事（複数選択。ボタンはJSで作る） -->
+      <div class="form-row dream-detail">
+        <span class="form-label">出来事</span>
+        <div class="form-content">
+          <div class="option-list" id="event-options"></div>
+          <button type="button" class="add-btn" data-category="events">＋追加</button>
+          <div class="add-form hidden" data-category="events">
+            <input type="text" class="input add-input" placeholder="例）泳ぐ">
+            <button type="button" class="add-submit">追加</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 睡眠の質（1つだけ選ぶ） -->
+      <div class="form-row">
+        <span class="form-label">睡眠の質</span>
+        <div class="form-content" id="sleep-options">
+          <button type="button" class="sleep-btn" data-value="よく眠れた">😴 よく眠れた</button>
+          <button type="button" class="sleep-btn" data-value="ふつう">🙂 ふつう</button>
+          <button type="button" class="sleep-btn" data-value="寝不足">🥱 寝不足</button>
+        </div>
+      </div>
+
+      <!-- ひとことメモ（任意） -->
+      <div class="form-row">
+        <label class="form-label" for="dream-memo">ひとこと</label>
+        <div class="form-content">
+          <input type="text" id="dream-memo" class="input input-wide" placeholder="（任意）書きたいことがあれば">
+        </div>
+      </div>
+
+      <div class="save-area">
+        <button type="button" id="save-btn" class="save-btn">🌙 記録する</button>
+      </div>
+    </section>
+
+    <!-- ===================== 一覧・振り返り画面 ===================== -->
+    <section class="card">
+      <h2>📖 夢の記録一覧</h2>
+
+      <!-- 表示する人を選ぶ（カレンダー・ランキング・一覧がすべて切りかわる） -->
+      <div class="person-row">
+        <label for="person-select" class="filter-label">表示する人：</label>
+        <select id="person-select" class="input">
+          <!-- 選択肢はJSで作る（自分／みんな／ほかの人） -->
+        </select>
+      </div>
+
+      <div class="summary">
+        <!-- カレンダー（JSで作る） -->
+        <div class="summary-box">
+          <!-- ◀ ▶ で表示する月を切りかえる -->
+          <div class="calendar-head">
+            <button type="button" id="prev-month" class="month-btn">◀</button>
+            <h3 id="calendar-title">夢カレンダー</h3>
+            <button type="button" id="next-month" class="month-btn">▶</button>
+          </div>
+          <div class="calendar-week">
+            <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+          </div>
+          <div id="dream-calendar" class="calendar"></div>
+        </div>
+
+        <!-- ランキング（JSで作る） -->
+        <div class="summary-box">
+          <!-- 全期間／月別 の切りかえ -->
+          <div class="ranking-tabs">
+            <button type="button" class="tab-btn selected" data-period="all">全期間</button>
+            <button type="button" class="tab-btn" data-period="month">月別</button>
+            <!-- 月別のときだけ表示する、月を選ぶ欄 -->
+            <input type="month" id="ranking-month" class="input ranking-month hidden">
+          </div>
+
+          <h3>気分ランキング</h3>
+          <ol id="mood-ranking" class="ranking"></ol>
+
+          <h3>よく出る登場人物</h3>
+          <ol id="people-ranking" class="ranking"></ol>
+        </div>
+      </div>
+
+      <!-- 絞り込み -->
+      <div class="filter-row">
+        <label for="filter-select" class="filter-label">絞り込み：</label>
+        <select id="filter-select" class="input">
+          <option value="">すべて</option>
+          <!-- 選択肢はJSで追加する -->
+        </select>
+        <span class="count">記録 <span id="dream-count">0</span>件</span>
+      </div>
+
+      <!-- 夢の一覧（JSで <li class="dream-card"> を追加する） -->
+      <ul id="dream-list" class="dream-list"></ul>
+
+      <!-- ページ切りかえ（記録が10件をこえたら表示する） -->
+      <div id="pager" class="pager hidden">
+        <button type="button" id="prev-page" class="page-btn">◀ 新しい記録</button>
+        <span id="page-info" class="page-info">1 / 1 ページ</span>
+        <button type="button" id="next-page" class="page-btn">古い記録 ▶</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== お知らせのポップアップ ===================== -->
+  <!-- 最初は hidden で隠しておき、JSで出したり隠したりする -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <p class="modal-title">🌙 夢日記からのお知らせ</p>
+      <p id="modal-message" class="modal-message">ここにメッセージが入ります</p>
+      <div class="modal-buttons">
+        <button type="button" id="modal-cancel" class="modal-btn modal-cancel hidden">やめる</button>
+        <button type="button" id="modal-ok" class="modal-btn modal-ok">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ニックネーム登録のポップアップ ===================== -->
+  <div id="nickname-modal" class="modal hidden">
+    <div class="modal-box">
+      <p class="modal-title">🌙 みんなの夢日記へようこそ</p>
+      <p class="modal-message">ニックネームを決めてね</p>
+      <input type="text" id="nickname-input" class="input nickname-input" maxlength="12" placeholder="例）ゆめこ">
+
+      <!-- 前に記録したことがある名前（JSでボタンを作る。押すとその名前で登録） -->
+      <div id="nickname-choices-area" class="nickname-choices-area hidden">
+        <p class="nickname-choices-title">前に使った名前を選ぶ</p>
+        <div id="nickname-choices" class="nickname-choices"></div>
+      </div>
+      <div class="modal-buttons">
+        <!-- 「やめる」は、ニックネームを変更するときだけ表示する -->
+        <button type="button" id="nickname-cancel" class="modal-btn modal-cancel hidden">やめる</button>
+        <button type="button" id="nickname-ok" class="modal-btn modal-ok">はじめる</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
