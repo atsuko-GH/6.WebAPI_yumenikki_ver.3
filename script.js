@@ -811,6 +811,29 @@ if (nickname === "") {
     showNicknameModal();
 }
 
+// STEP 14：天気を取ってくる（Open-Meteo）
+async function getWeather(date) {
+    // ① 天気を聞きに行く住所（URL）を作る
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=35.6895&longitude=139.6917&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&start_date=${date}&end_date=${date}`;
+
+    // ② その住所に天気を取りに行く
+    const response = await fetch(url);
+
+    // ③ 届いたデータを、JavaScriptで使える形にする
+    const data = await response.json();
+
+    // ④ コンソールに表示して、中身を確かめる
+    console.log(data);
+}
+
+// 試しに呼んでみる
+await getWeather("2026-11-20");
+
+
+
+
+
+
 // ===== ポップアップ（alert / confirm のかわり） =====
 let modalOkAction = null;   // OK が押されたらやること（なければ null）
 
