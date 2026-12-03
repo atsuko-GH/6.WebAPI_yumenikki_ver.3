@@ -202,7 +202,7 @@ function renderOptions(category, boxId) {
                     customOptions[category].splice(position, 1);
                     await set(customOptionsRef, customOptions);
                 });
-              });
+            });
             button.appendChild(removeMark);   // ×をボタンの中に入れる
         }
         button.addEventListener("click", function () {
@@ -295,10 +295,19 @@ document.getElementById("save-btn").addEventListener("click", async function () 
     // 「💤 忘れた」が選ばれているか
     const isNoDream = selectedMood === "💤";
 
+    // 夢の日付の天気を取ってくる（取れなくても、夢の記録はできるようにする）
+    const date = document.getElementById("dream-date").value;
+    let weather = null;   // 取れなかったときは null（空っぽ）のまま
+    try {
+        weather = await getWeather(date);
+    } catch (error) {
+        console.error(error);   // 取れなかった理由はコンソールに出す
+    }
+
     // ① 夢1件分を、1つのオブジェクトにまとめる
     const dream = {
         nickname: nickname,   // だれの夢か
-        date: document.getElementById("dream-date").value,
+        date: date,
         mood: selectedMood,
         noDream: isNoDream,   // 「夢を見なかった日」の目印（true / false）
         // 忘れた日は、夢の内容は空っぽで記録する（うっかり選んでいても入れない）
@@ -307,7 +316,8 @@ document.getElementById("save-btn").addEventListener("click", async function () 
         people: isNoDream ? [] : getSelected("people-options"),
         events: isNoDream ? [] : getSelected("event-options"),
         sleep: selectedSleep,
-        memo: document.getElementById("dream-memo").value.trim()
+        memo: document.getElementById("dream-memo").value.trim(),
+        weather: weather
     };
 
     // ② Firebase の dreams 枝に1件追加する（一覧は STEP 11 の見張り役が作り直す）
@@ -397,6 +407,12 @@ function renderList() {
         // 星の数だけ ★、残りは ☆
         const stars = "★".repeat(dream.clarity) + "☆".repeat(5 - dream.clarity);
 
+        // 天気の表示（天気がない古い記録は、空っぽのまま）
+        let weatherText = "";
+        if (dream.weather) {
+            weatherText = `${weatherIcon(dream.weather.code)} ${dream.weather.max}℃／${dream.weather.min}℃`;
+        }
+
         // カードを作る
         const li = document.createElement("li");
         li.classList.add("dream-card");
@@ -408,6 +424,7 @@ function renderList() {
       <div class="dream-header">
         <span class="dream-name">👤 ${escapeHtml(getName(dream))}</span>
         <span class="dream-date">${dream.date}</span>
+        <span class="dream-weather">${weatherText}</span>
         <span class="dream-mood">💤</span>
         <span>夢を見なかった・覚えていない</span>
         <span>${dream.sleep}</span>
@@ -420,6 +437,7 @@ function renderList() {
       <div class="dream-header">
         <span class="dream-name">👤 ${escapeHtml(getName(dream))}</span>
         <span class="dream-date">${dream.date}</span>
+        <span class="dream-weather">${weatherText}</span>
         <span class="dream-mood">${dream.mood}</span>
         <span class="dream-stars">${stars}</span>
         <span>${dream.sleep}</span>
@@ -822,9 +840,26 @@ async function getWeather(date) {
     // ③ 届いたデータを、JavaScriptで使える形にする
     const data = await response.json();
 
-    // ④ コンソールに表示して、中身を確かめる
-    console.log(data);
+    // ④ 必要なものだけ取り出して、1つのオブジェクトにまとめて返す
+    return {
+        code: data.daily.weather_code[0],   // 天気の番号
+        max: data.daily.temperature_2m_max[0],    // 最高気温
+        min: data.daily.temperature_2m_min[0]     // 最低気温
+    };
 }
+
+function weatherIcon(code) {
+    if (code <= 1) { return "☀️ 晴れ" }
+    if (code <= 3) { return "⛅ 曇り" }
+    if (code <= 49) { return "🌫️ 霧" }
+    if (code <= 68) { return "🌧️ 雨" }
+    if (code >= 79 && code <= 83) { return "🌧️ 雨" }
+    if (code <= 78) { return "⛄ 雪" }
+    if (code <= 87) { return "⛄ 雪" }
+    if (code <= 100) { return "⚡ 雷" }
+    else { return "❓ 不明" }
+}
+
 
 // 試しに呼んでみる
 await getWeather("2026-11-20");
