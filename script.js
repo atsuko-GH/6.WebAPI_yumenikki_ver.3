@@ -598,6 +598,17 @@ function renderAllRankings() {
         people = people.concat(dream.people);
     });
     renderRanking(people, "people-ranking");
+
+    // ④ 選んだ天気の日の、気分を集める
+    const selectedWeather = document.getElementById("weather-select").value;
+    const weatherMoods = [];
+    targetDreams.forEach(function (dream) {
+        // 天気があって、その天気が選んだ天気と同じなら
+        if (dream.weather && weatherIcon(dream.weather.code) === selectedWeather) {
+            weatherMoods.push(dream.mood);
+        }
+    });
+    renderRanking(weatherMoods, "weather-mood-ranking");
 }
 
 renderAllRankings();
@@ -629,6 +640,9 @@ tabButtons.forEach(function (button) {
 
 // 月を選びなおしたら、ランキングを作り直す
 document.getElementById("ranking-month").addEventListener("change", function () {
+    renderAllRankings();
+});
+document.getElementById("weather-select").addEventListener("change", function () {
     renderAllRankings();
 });
 
