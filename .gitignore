@@ -3,3 +3,6 @@ firebase-config.js
 
 # イメージ図ファイル（GitHubに上げても表示されないので上げない）
 Image.dio
+
+# Gemini の設定ファイル（GitHub に上げない）
+gemini-config.js

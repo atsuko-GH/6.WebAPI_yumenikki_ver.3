@@ -17,6 +17,7 @@ import {
 
 // ② APIキーは別ファイルから読み込む
 import { firebaseConfig } from "./firebase-config.js";
+import { GEMINI_API_KEY } from "./gemini-config.js";
 
 // ③ Firebase をスタートして、Realtime Database を使えるようにする
 const app = initializeApp(firebaseConfig);
@@ -877,6 +878,26 @@ function weatherIcon(code) {
 
 // 試しに呼んでみる
 await getWeather("2026-11-20");
+
+
+//STEP 15：Geminiで夢占い
+async function askGemini(text){
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
+    const response = await fetch(url,{
+        method: "POST",
+        headers:{
+            "Content-Type": "application/json",
+            "x-goog-api-key": GEMINI_API_KEY
+        },
+        body: JSON.stringify({
+            contents:[{parts:[{text:text}]}]
+        })
+    });
+    const data = await response.json();
+    console.log(data.candidates[0].content.parts[0].text);
+}
+
+askGemini("夢占いをして：空を飛ぶ夢を見た");
 
 
 
