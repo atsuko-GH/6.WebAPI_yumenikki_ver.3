@@ -445,6 +445,8 @@ function renderList() {
       </div>
       <div class="dream-tags">${tagsHtml}</div>
       <p class="dream-memo">${escapeHtml(dream.memo) || "（メモなし）"}</p>
+      <button type="button" class="fortune-btn">🔮 占う</button>
+      <p class="fortune-text"></p>
       <button type="button" class="delete-btn">削除</button>
     `;
         }
@@ -462,6 +464,24 @@ function renderList() {
                 await remove(ref(db, "dreams/" + dream.id));
             });
         });
+         // 占うボタン（夢を見なかった日のカードにはボタンがないので、普通の日だけ）
+        if (!dream.noDream) {
+            const fortuneBtn = li.querySelector(".fortune-btn");
+            const fortuneText = li.querySelector(".fortune-text");
+
+            fortuneBtn.addEventListener("click", async function () {
+                fortuneBtn.disabled = true;               // 連打できないようにする
+                fortuneText.textContent = "🔮 占い中…";   // 待っている間の表示
+                try {
+                    const prompt = makeFortunePrompt(dream);
+                    fortuneText.textContent = await askGemini(prompt);
+                } catch (error) {
+                    console.error(error);
+                    fortuneText.textContent = "占いに失敗しました。もう一度押してみてください。";
+                }
+                fortuneBtn.disabled = false;
+            });
+        }       
 
         // カードを箱に入れる
         list.appendChild(li);
@@ -890,17 +910,29 @@ async function askGemini(text){
             "x-goog-api-key": GEMINI_API_KEY
         },
         body: JSON.stringify({
-            contents:[{parts:[{text:text}]}]
+            contents: [{ parts: [{ text: text }] }],
+            generationConfig: {
+                thinkingConfig: {
+                    thinkingLevel: "low"
+                }
+            }
         })
     });
     const data = await response.json();
-    console.log(data.candidates[0].content.parts[0].text);
+    return data.candidates[0].content.parts[0].text;
 }
 
-askGemini("夢占いをして：空を飛ぶ夢を見た");
+// 夢の記録から、Gemini へのお願いの文を作る
+function makeFortunePrompt(dream) {
+    // 場所・人・出来事を「、」でつなげて1つの文にする
+    const tags = dream.places.concat(dream.people, dream.events).join("、");
 
-
-
+    return `あなたは関西弁のやさしい夢占い師です。次の夢を占ってください。
+・夢に出てきたもの：${tags}
+・目覚めたときの気分：${dream.mood}
+・メモ：${dream.memo}
+100文字以内で、最後に今日のラッキーアイテムと今日の過ごし方へのアドバイスを教えてください。`;
+}
 
 
 
