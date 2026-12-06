@@ -1,27 +1,41 @@
 /* ============================================
-   夢日記 スタイル（メルヘン版）
+   夢日記 スタイル（ヒョウ柄おばちゃん版）
+   方眼ノート × 手書き風 × 関西ノリ
    ============================================ */
 
-/* まるい文字のフォント（ネットにつながっていないときは、ふつうのフォントになります） */
-@import url("https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap");
+/* 手書き風のフォント（本文：Yomogi ／ 見出し・ボタン：Mochiy Pop One） */
+@import url("https://fonts.googleapis.com/css2?family=Yomogi&family=Mochiy+Pop+One&display=swap");
 
-/* ---------- 色の設定（ここを変えると全体の色が変わる） ---------- */
+/* ---------- 色やかたちの設定（ここを変えると全体が変わる） ---------- */
 :root {
-  --main: #a78bfa;          /* ラベンダー */
-  --main-dark: #7c5cd6;     /* 濃いラベンダー（文字用） */
-  --main-light: #f3eeff;    /* うすいラベンダー */
-  --pink: #f9a8d4;          /* ピンク */
-  --pink-light: #fff0f7;    /* うすいピンク */
-  --custom: #6fcf97;        /* 自分で追加した選択肢のミント */
-  --custom-dark: #2f9e63;
-  --custom-light: #ebfbf2;
-  --danger: #f87171;        /* 削除ボタン */
-  --star: #fcd34d;          /* 星の黄色 */
-  --border: #ece4ff;
-  --text: #4a3f6b;
-  --sub-text: #9b8fbf;
-  --radius: 20px;
-  --shadow: 0 6px 20px rgba(167, 139, 250, 0.18);
+  --ink: #22356b;           /* ボールペンの青（基本の文字・線） */
+  --sub-text: #4a5a85;      /* うすめの文字 */
+  --purple: #6a1f7a;        /* おばちゃんの紫（メインの色） */
+  --purple-dark: #4a1255;   /* 濃い紫（占いの文字） */
+  --pink: #c2185b;          /* ショッキングピンク（占う・追加ボタン） */
+  --pink-light: #fde7f0;    /* うすいピンク（自分で追加した選択肢） */
+  --red: #b83c3c;           /* 赤ペン（日付・星） */
+  --marker: #fff27a;        /* 蛍光ペンの黄色（選んだタグ） */
+  --paper: #fbfaf4;         /* ノートの紙の色 */
+  --grid: #dde5f1;          /* 方眼の線 */
+  --line: #9aa8cc;          /* 点線 */
+  --gray: #b9c1d6;          /* 選んでいない星など */
+
+  /* ヒョウ柄（背景の色 ＋ 3種類の水玉を重ねて作る） */
+  --leopard-base: #e9b65a;
+  --leopard-img:
+    radial-gradient(circle at 30% 40%, #3b2410 0 3px, transparent 4px),
+    radial-gradient(circle at 70% 70%, #3b2410 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 50% 50%, #9a5a1e 0 6px, transparent 7px);
+  --leopard-size: 22px 18px, 26px 20px, 30px 24px;
+
+  /* 手書きっぽい、ちょっとゆがんだ角の丸み */
+  --wobble: 3px 8px 4px 6px;
+  --wobble-2: 6px 3px 8px 4px;
+  --btn-wobble: 10px 5px 9px 6px;
+  --chip-wobble: 50% 45% 50% 40% / 60% 50% 55% 50%;
+
+  --title-font: "Mochiy Pop One", sans-serif;
 }
 
 /* ---------- 全体 ---------- */
@@ -31,6 +45,19 @@
 
 html {
   min-height: 100%;
+}
+
+/* 方眼ノートの背景（横線と縦線を20pxごとに引く） */
+body {
+  margin: 0;
+  font-family: "Yomogi", cursive;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  overflow-x: hidden;   /* 傾けたカードやテープで、横スクロールが出ないように */
 }
 
 button {
@@ -50,54 +77,62 @@ button:active {
 
 /* ---------- ヘッダー ---------- */
 .header {
+  position: relative;
   text-align: center;
-  padding: 28px 16px 12px;
+  padding: 32px 16px 8px;
+  overflow: hidden;
 }
 
+/* 左上のヒョウ柄マスキングテープ */
+.header::before {
+  content: "";
+  position: absolute;
+  left: -30px;
+  top: 14px;
+  width: 160px;
+  height: 26px;
+  transform: rotate(-12deg);
+  background-color: var(--leopard-base);
+  background-image: var(--leopard-img);
+  background-size: var(--leopard-size);
+}
+
+/* タイトル（下半分に蛍光ペンを引く） */
 .header h1 {
+  position: relative;
   display: inline-block;
   margin: 0;
-  padding: 10px 32px;
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--main-dark);
-  background-color: rgba(255, 255, 255, 0.7);
-  border-radius: 999px;
-  box-shadow: var(--shadow);
-}
-
-.header h1::before,
-.header h1::after {
-  content: "✦";
-  color: var(--pink);
-  font-size: 18px;
-  margin: 0 10px;
-  vertical-align: middle;
+  padding: 0 8px;
+  font-family: var(--title-font);
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  color: var(--purple);
+  background: linear-gradient(transparent 60%, var(--marker) 60%, var(--marker) 92%, transparent 92%);
 }
 
 /* 今使っている人の名前 */
 .user-bar {
-  margin: 12px 0 0;
-  font-size: 14px;
-  color: var(--main-dark);
+  margin: 10px 0 0;
+  font-size: 15px;
+  color: var(--ink);
 }
 
 .change-name-btn {
   margin-left: 6px;
-  padding: 3px 12px;
-  border: 2px solid var(--border);
-  border-radius: 999px;
+  padding: 2px 10px;
+  border: 1.5px solid var(--purple);
+  border-radius: 8px 4px 8px 4px;
   background-color: #ffffff;
-  color: var(--sub-text);
+  color: var(--purple);
   font-size: 12px;
 }
 
 .change-name-btn:hover {
-  background-color: var(--main-light);
+  background-color: var(--marker);
 }
 
-/* ---------- メインの箱 ---------- */
+/* ---------- メインの箱（ノートに貼った紙） ---------- */
 .container {
   max-width: 760px;
   margin: 0 auto;
@@ -105,31 +140,49 @@ button:active {
 }
 
 .card {
-  background-color: rgba(255, 255, 255, 0.88);
-  border: 2px solid #ffffff;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 24px 28px;
-  margin-bottom: 28px;
+  position: relative;
+  background-color: #ffffff;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--wobble);
+  padding: 28px 28px 24px;
+  margin-bottom: 36px;
+}
+
+/* 紙の上のマスキングテープ（1枚目はヒョウ柄） */
+.card::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 100px;
+  height: 20px;
+  transform: translateX(-50%) rotate(-3deg);
+  background-color: var(--leopard-base);
+  background-image: var(--leopard-img);
+  background-size: var(--leopard-size);
+}
+
+/* 2枚目のテープはピンク */
+.card + .card::before {
+  background: rgba(194, 24, 91, 0.5);
+  transform: translateX(-50%) rotate(3deg);
 }
 
 .card h2 {
   margin: 0 0 16px;
+  font-family: var(--title-font);
   font-size: 20px;
-  color: var(--main-dark);
-}
-
-.card h2::after {
-  content: " ☾";
-  color: var(--pink);
+  font-weight: 400;
+  color: var(--purple-dark);
+  text-align: center;
 }
 
 /* ---------- 入力フォームの1行 ---------- */
 .form-row {
   display: flex;
   gap: 12px;
-  padding: 14px 0;
-  border-bottom: 2px dotted var(--border);
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--grid);
 }
 
 .form-row:last-of-type {
@@ -139,9 +192,10 @@ button:active {
 .form-label {
   width: 90px;
   flex-shrink: 0;
-  font-weight: 700;
   padding-top: 8px;
-  color: var(--main-dark);
+  font-family: var(--title-font);
+  font-size: 14px;
+  color: var(--purple);
 }
 
 .form-content {
@@ -155,55 +209,61 @@ button:active {
 
 /* ---------- 入力欄 ---------- */
 .input {
-  padding: 9px 14px;
-  border: 2px solid var(--border);
-  border-radius: 14px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px 8px 3px 7px;
   background-color: #ffffff;
   font-size: 16px;   /* 16px 以上にすると、iPhoneで入力時に勝手に拡大されない */
   font-family: inherit;
-  color: var(--text);
+  color: var(--ink);
   max-width: 100%;
 }
 
 .input:focus {
   outline: none;
-  border-color: var(--main);
-  box-shadow: 0 0 0 4px rgba(167, 139, 250, 0.2);
+  box-shadow: 0 0 0 4px var(--marker);
 }
 
 .input::placeholder {
-  color: #c4b8e6;
+  color: var(--line);
 }
 
 .input-wide {
   width: 100%;
 }
 
+/* ひとことメモは、ノートの下線だけ */
+#dream-memo {
+  border: none;
+  border-bottom: 1.5px dashed var(--ink);
+  border-radius: 0;
+  background-color: transparent;
+}
+
 /* ---------- 気分ボタン ---------- */
 #mood-buttons {
   display: grid;
-  grid-template-columns: repeat(8, 1fr)   /* 8つを横1列に */;
-  gap: 8px;
+  grid-template-columns: repeat(8, 1fr);   /* 8つを横1列に */
+  gap: 6px;
 }
 
 .mood-btn {
-  padding: 8px 0 6px;
-  border: 2px solid var(--border);
-  border-radius: 16px;
+  min-height: 40px;
+  padding: 6px 0;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--btn-wobble);
   background-color: #ffffff;
-  color: var(--sub-text);
-  font-size: 11px;
+  color: var(--ink);
+  font-size: 13px;
 }
 
+/* デザインに合わせて、ボタンの絵文字は隠す（出したいときはこの3行を消す） */
 .mood-btn .emoji {
-  display: block;
-  font-size: 24px;
-  margin-bottom: 2px;
+  display: none;
 }
 
 .mood-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow);
+  background-color: var(--marker);
 }
 
 /* ---------- 星（鮮明さ） ---------- */
@@ -211,13 +271,12 @@ button:active {
   border: none;
   background: none;
   font-size: 30px;
-  color: #e5def7;
+  color: var(--gray);
   padding: 0 2px;
 }
 
 .star.active {
-  color: var(--star);
-  text-shadow: 0 0 8px rgba(252, 211, 77, 0.7);
+  color: var(--pink);
 }
 
 .star:hover {
@@ -228,31 +287,45 @@ button:active {
 .option-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
-.option-btn,
-.sleep-btn {
-  padding: 7px 16px;
-  border: 2px solid var(--border);
-  border-radius: 999px;
+.option-btn {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--chip-wobble);
   background-color: #ffffff;
-  color: var(--main-dark);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+/* タグの前に「#」をつける */
+.option-btn::before {
+  content: "#";
+}
+
+.sleep-btn {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--btn-wobble);
+  background-color: #ffffff;
+  color: var(--ink);
   font-size: 14px;
 }
 
 .option-btn:hover,
 .sleep-btn:hover {
-  border-color: var(--main);
+  background-color: var(--marker);
 }
 
-/* 自分で追加した選択肢はミント色 */
+/* 自分で追加した選択肢はピンク */
 .option-btn.custom {
-  border-color: #bfeed3;
-  background-color: var(--custom-light);
-  color: var(--custom-dark);
+  border-color: var(--pink);
+  background-color: var(--pink-light);
+  color: #8e1245;
 }
-
 
 /* 自分で追加した選択肢の「×」（削除）ボタン */
 .option-btn .remove-tag {
@@ -264,49 +337,50 @@ button:active {
   text-align: center;
   border-radius: 50%;
   background-color: #ffffff;
-  color: var(--custom-dark);
+  color: var(--pink);
   font-size: 11px;
   font-weight: 700;
 }
 
 .option-btn .remove-tag:hover {
-  background-color: var(--danger);
+  background-color: var(--pink);
   color: #ffffff;
 }
 
 /* ---------- 選ばれているボタン（JSで selected クラスをつける） ---------- */
+/* 気分・睡眠の質：紫にぬって、ヒョウ柄色の影 */
 .mood-btn.selected,
-.option-btn.selected,
 .sleep-btn.selected {
-  background: linear-gradient(135deg, var(--main), var(--pink));
-  border-color: transparent;
+  background-color: var(--purple);
   color: #ffffff;
-  font-weight: 700;
-  box-shadow: 0 4px 12px rgba(249, 168, 212, 0.5);
+  box-shadow: 2px 2px 0 var(--leopard-base);
 }
 
+/* タグ：蛍光ペンの黄色 */
+.option-btn.selected,
 .option-btn.custom.selected {
-  background: linear-gradient(135deg, var(--custom), #8fd3f4);
-  color: #ffffff;
+  background-color: var(--marker);
+  color: var(--purple-dark);
 }
 
 /* ---------- ＋追加 ---------- */
 .add-btn {
-  padding: 7px 16px;
-  border: 2px dashed #d6c9f5;
-  border-radius: 999px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1.5px dashed var(--pink);
+  border-radius: 10px 6px 10px 6px;
   background-color: transparent;
-  color: var(--sub-text);
+  color: var(--pink);
   font-size: 14px;
 }
 
 .add-btn:hover {
-  background-color: var(--main-light);
+  background-color: var(--pink-light);
 }
 
 .add-form {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
 }
 
@@ -314,39 +388,42 @@ button:active {
   flex: 1;
   min-width: 0;
   max-width: 260px;
+  border-style: dashed;
+  border-color: var(--line);
 }
 
 .add-submit {
   flex-shrink: 0;
-  padding: 8px 18px;
-  border: none;
-  border-radius: 14px;
-  background-color: var(--custom);
+  padding: 6px 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px 4px 8px 4px;
+  background-color: var(--pink);
   color: #ffffff;
-  font-weight: 700;
+  font-family: var(--title-font);
+  font-size: 13px;
 }
 
 /* ---------- 記録するボタン ---------- */
 .save-area {
   text-align: center;
-  margin-top: 20px;
+  margin-top: 22px;
 }
 
 .save-btn {
-  padding: 14px 48px;
-  border: none;
-  border-radius: 999px;
-  background: linear-gradient(135deg, var(--main), var(--pink));
+  min-height: 52px;
+  padding: 12px 36px;
+  border: 2px solid var(--ink);
+  border-radius: 6px 12px 5px 10px;
+  background-color: var(--purple);
   color: #ffffff;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  box-shadow: 0 6px 18px rgba(167, 139, 250, 0.45);
+  font-family: var(--title-font);
+  font-size: 17px;
+  box-shadow: 4px 4px 0 var(--leopard-base), 4px 4px 0 2px var(--ink);
 }
 
 .save-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(249, 168, 212, 0.55);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--leopard-base), 6px 6px 0 2px var(--ink);
 }
 
 /* ---------- 「💤 忘れた」を選んだときの、夢の内容の欄 ---------- */
@@ -368,24 +445,29 @@ button:active {
   margin: 0 !important;
 }
 
+/* 下の「前の月」のカレンダーのタイトル（上のカレンダーとの間をあける） */
+.prev-calendar-title {
+  margin-top: 24px !important;
+  text-align: center;
+}
+
 .month-btn {
-  width: 30px;
-  height: 30px;
-  border: none;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--ink);
   border-radius: 50%;
-  background-color: var(--main-light);
-  color: var(--main-dark);
+  background-color: #ffffff;
+  color: var(--ink);
   font-size: 12px;
 }
 
 .month-btn:hover {
-  background-color: var(--main);
-  color: #ffffff;
+  background-color: var(--marker);
 }
 
 /* 夢を見なかった日のマスは、グレーっぽい色 */
 .calendar-cell.has-dream.no-dream {
-  background: #f1eff7;
+  background: #efeee8;
   color: var(--sub-text);
 }
 
@@ -399,25 +481,25 @@ button:active {
 }
 
 .tab-btn {
-  padding: 5px 14px;
-  border: 2px solid var(--border);
-  border-radius: 999px;
+  padding: 4px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--btn-wobble);
   background-color: #ffffff;
-  color: var(--main-dark);
-  font-size: 13px;
+  color: var(--ink);
+  font-size: 14px;
 }
 
 .tab-btn.selected {
-  background: linear-gradient(135deg, var(--main), var(--pink));
-  border-color: transparent;
+  background-color: var(--purple);
   color: #ffffff;
-  font-weight: 700;
+  box-shadow: 2px 2px 0 var(--leopard-base);
 }
 
 .ranking-month {
   padding: 4px 10px;
   font-size: 14px;
 }
+
 .summary {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -429,10 +511,14 @@ button:active {
   min-width: 0;   /* スマホで横にはみ出さないため */
 }
 
+/* 小見出し（赤ペンの波線） */
 .summary-box h3 {
-  font-size: 15px;
-  margin: 0 0 8px;
-  color: var(--main-dark);
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--ink);
+  text-decoration: underline wavy var(--pink);
+  text-underline-offset: 5px;
 }
 
 .calendar-week,
@@ -444,35 +530,36 @@ button:active {
 
 .calendar-week span {
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--sub-text);
   padding-bottom: 4px;
 }
 
 .calendar-week span:first-child {
-  color: #f472b6;   /* 日曜日はピンク */
+  color: var(--red);   /* 日曜日は赤 */
 }
 
 .calendar-week span:last-child {
-  color: #60a5fa;   /* 土曜日は水色 */
+  color: #2b6cb0;   /* 土曜日は青 */
 }
 
 /* カレンダーの1マス（JSで <div class="calendar-cell"> を作る） */
 .calendar-cell {
   aspect-ratio: 1 / 1;
-  border-radius: 10px;
-  background-color: #faf7ff;
-  font-size: 10px;
+  border: 1px solid var(--grid);
+  border-radius: 4px 6px 3px 5px;
+  background-color: #ffffff;
+  font-size: 11px;
   color: var(--sub-text);
   padding: 2px 4px;
   overflow: hidden;
 }
 
-/* 夢の記録がある日 */
+/* 夢の記録がある日は、蛍光ペンでぬる */
 .calendar-cell.has-dream {
-  background: linear-gradient(135deg, var(--main-light), var(--pink-light));
-  color: var(--main-dark);
-  font-weight: 700;
+  border-color: var(--ink);
+  background-color: var(--marker);
+  color: var(--purple-dark);
 }
 
 .calendar-cell .cell-emoji {
@@ -484,16 +571,17 @@ button:active {
 
 /* 月の始まりの前の空きマス */
 .calendar-cell.empty {
+  border: none;
   background-color: transparent;
 }
 
 .ranking {
   margin: 0 0 16px;
-  padding: 12px 14px 12px 34px;
-  background-color: #faf7ff;
-  border: 2px solid var(--border);
-  border-radius: 16px;
-  font-size: 14px;
+  padding: 10px 14px 10px 34px;
+  background-color: #ffffff;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--wobble);
+  font-size: 15px;
   min-height: 44px;
 }
 
@@ -503,7 +591,6 @@ button:active {
 
 .ranking li::marker {
   color: var(--pink);
-  font-weight: 700;
 }
 
 /* ---------- ランキングの横棒グラフ ---------- */
@@ -527,7 +614,6 @@ button:active {
   width: 1.2em;
   flex-shrink: 0;
   color: var(--pink);
-  font-weight: 700;
 }
 
 .bar-label {
@@ -538,42 +624,40 @@ button:active {
   text-overflow: ellipsis;   /* 長い名前は「…」にする */
 }
 
-/* 棒の通り道（うすい色） */
+/* 棒の通り道（手書きの枠） */
 .bar-track {
   flex: 1;
-  height: 12px;
-  border-radius: 999px;
-  background-color: #ede7ff;
+  height: 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px 6px 2px 5px;
+  background-color: #ffffff;
   overflow: hidden;
 }
 
-/* 棒の中身（JSで width を % で決める） */
+/* 棒の中身（JSで width を % で決める）：1位はヒョウ柄 */
 .bar-fill {
   display: block;
   height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--main), var(--pink));
+  background-color: var(--leopard-base);
+  background-image: radial-gradient(circle at 50% 50%, #3b2410 0 2px, transparent 3px);
+  background-size: 10px 8px;
   transition: width 0.4s;   /* 長さが変わるとき、するっと動く */
+}
+
+/* 2位からはピンク */
+.bar-row:nth-child(n + 2) .bar-fill {
+  background: var(--pink);
 }
 
 .bar-count {
   width: 3em;
   flex-shrink: 0;
   text-align: right;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--sub-text);
 }
 
 .ranking .no-data {
-  color: var(--sub-text);
-}
-
-/* 夢を見なかった日のカード */
-.dream-card.no-dream {
-  background: #faf9fd;
-}
-
-.dream-card.no-dream .dream-header {
   color: var(--sub-text);
 }
 
@@ -585,18 +669,15 @@ button:active {
   gap: 8px;
   margin-bottom: 18px;
   padding: 10px 14px;
-  border-radius: 16px;
-  background-color: var(--main-light);
+  border: 1.5px dashed var(--line);
+  border-radius: var(--wobble-2);
+  background-color: #fffbd6;
 }
 
 /* カードに出す名前 */
 .dream-name {
-  padding: 2px 10px;
-  border-radius: 999px;
-  background-color: var(--pink-light);
-  color: #d0679d;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  color: var(--sub-text);
 }
 
 /* カレンダーで、同じ日に2件以上あるときの件数 */
@@ -614,20 +695,22 @@ button:active {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 20px;
 }
 
 .filter-label {
-  font-weight: 700;
-  color: var(--main-dark);
+  font-family: var(--title-font);
+  font-size: 14px;
+  color: var(--purple);
 }
 
 .count {
   margin-left: auto;
-  padding: 4px 14px;
-  border-radius: 999px;
-  background-color: var(--main-light);
-  color: var(--main-dark);
+  padding: 2px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px 4px 8px 4px;
+  background-color: #ffffff;
+  color: var(--ink);
   font-size: 14px;
 }
 
@@ -635,27 +718,56 @@ button:active {
 .dream-list {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 10px 0 0;
 }
 
+/* ノートに貼った紙。少しだけ傾ける */
 .dream-card {
   position: relative;
-  border: 2px solid #ffffff;
-  border-radius: var(--radius);
-  padding: 14px 18px;
-  margin-bottom: 14px;
-  background: linear-gradient(135deg, #ffffff 60%, var(--pink-light));
-  box-shadow: var(--shadow);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--wobble);
+  padding: 18px 16px 14px;
+  margin-bottom: 22px;
+  background-color: #ffffff;
+  transform: rotate(-0.5deg);
 }
 
+/* 偶数番目は反対向きに傾ける */
+.dream-card:nth-child(even) {
+  border-radius: var(--wobble-2);
+  transform: rotate(0.6deg);
+}
+
+/* カードの上のマスキングテープ（奇数：ヒョウ柄 ／ 偶数：ピンク） */
 .dream-card::after {
-  content: "☁";
+  content: "";
   position: absolute;
-  top: 8px;
-  right: 14px;
-  font-size: 22px;
-  color: #ede7ff;
+  top: -9px;
+  left: 38%;
+  width: 80px;
+  height: 18px;
+  transform: rotate(-3deg);
+  background-color: var(--leopard-base);
+  background-image: var(--leopard-img);
+  background-size: 18px 14px, 22px 16px, 24px 18px;
   pointer-events: none;
+}
+
+.dream-card:nth-child(even)::after {
+  left: auto;
+  right: 40px;
+  width: 64px;
+  background: rgba(194, 24, 91, 0.5);
+  transform: rotate(4deg);
+}
+
+/* 夢を見なかった日のカード */
+.dream-card.no-dream {
+  background-color: #f7f6f1;
+}
+
+.dream-card.no-dream .dream-header {
+  color: var(--sub-text);
 }
 
 .dream-header {
@@ -663,65 +775,119 @@ button:active {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 12px;
-  font-size: 14px;
-  padding-right: 28px;
+  font-size: 15px;
+  padding-right: 64px;   /* 右上の削除ボタンと重ならないように */
 }
 
 .dream-date {
-  font-weight: 700;
-  color: var(--main-dark);
+  color: var(--red);
+}
+
+.dream-weather {
+  font-size: 14px;
 }
 
 .dream-mood {
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .dream-stars {
-  color: var(--star);
+  color: var(--red);
   letter-spacing: 1px;
 }
 
 .dream-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 10px 0;
+  gap: 4px 10px;
+  margin: 8px 0;
 }
 
+/* タグは「#職場」のように、文字だけで */
 .tag {
-  padding: 3px 12px;
-  border-radius: 999px;
-  background-color: var(--main-light);
-  color: var(--main-dark);
-  font-size: 12px;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.tag::before {
+  content: "#";
 }
 
 .dream-memo {
-  color: #7a6f9b;
-  font-size: 14px;
   margin: 0;
-  padding-right: 76px;
+  padding: 0 0 4px;
+  border-bottom: 1px dashed var(--line);
+  color: var(--ink);
+  font-size: 16px;
   word-break: break-all;   /* 長い文字でもはみ出さない */
 }
 
+/* 占ってもらうボタン */
+.fortune-btn {
+  margin-top: 10px;
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px 6px 10px 5px;
+  background-color: var(--pink);
+  color: #ffffff;
+  font-family: var(--title-font);
+  font-size: 13px;
+}
+
+.fortune-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* 占いの結果（まだ何も入っていないときは隠す） */
+.fortune-text:empty {
+  display: none;
+}
+
+/* 枠はヒョウ柄、中は白（背景を2枚重ねて、枠の部分だけヒョウ柄を見せる） */
+.fortune-text {
+  margin: 10px 0 0;
+  padding: 8px 11px;
+  border: 5px solid transparent;
+  border-radius: 16px 16px 16px 4px;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    var(--leopard-img) border-box,
+    var(--leopard-base) border-box;
+  background-size: auto, var(--leopard-size), auto;
+  color: var(--purple-dark);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* 占いの上の小さい見出し */
+.fortune-text::before {
+  content: "おばちゃんの夢占い";
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--title-font);
+  font-size: 11px;
+  color: var(--pink);
+}
+
+/* 削除ボタンは右上（下には占いが出るので） */
 .delete-btn {
   position: absolute;
-  right: 16px;
-  bottom: 14px;
-  padding: 5px 14px;
-  border: none;
-  border-radius: 999px;
-  background-color: #ffe4e6;
-  color: var(--danger);
-  font-size: 12px;
-  font-weight: 700;
+  right: 12px;
+  top: 12px;
+  padding: 4px 12px;
+  border: 1.5px dashed var(--red);
+  border-radius: 8px 4px 8px 4px;
+  background-color: #ffffff;
+  color: var(--red);
+  font-size: 13px;
 }
 
 .delete-btn:hover {
-  background-color: var(--danger);
+  background-color: var(--red);
   color: #ffffff;
 }
-
 
 /* ---------- ページ切りかえ ---------- */
 .pager {
@@ -733,17 +899,16 @@ button:active {
 }
 
 .page-btn {
-  padding: 7px 16px;
-  border: 2px solid var(--border);
-  border-radius: 999px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--btn-wobble);
   background-color: #ffffff;
-  color: var(--main-dark);
-  font-size: 13px;
-  font-weight: 700;
+  color: var(--ink);
+  font-size: 14px;
 }
 
 .page-btn:hover:not(:disabled) {
-  background-color: var(--main-light);
+  background-color: var(--marker);
 }
 
 /* 押せないとき（最初・最後のページ） */
@@ -753,7 +918,7 @@ button:active {
 }
 
 .page-info {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--sub-text);
 }
 
@@ -770,47 +935,45 @@ button:active {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background-color: rgba(74, 63, 107, 0.35);
-  backdrop-filter: blur(3px);
+  background-color: rgba(34, 53, 107, 0.35);
 }
 
-/* まん中の白い箱 */
+/* まん中の紙 */
 .modal-box {
   width: 100%;
   max-width: 340px;
-  padding: 24px 24px 20px;
+  padding: 24px 22px 20px;
   text-align: center;
-  background: linear-gradient(160deg, #ffffff 55%, var(--pink-light));
-  border: 2px solid #ffffff;
-  border-radius: 24px;
-  box-shadow: 0 12px 36px rgba(124, 92, 214, 0.3);
+  background-color: #ffffff;
+  border: 2px solid var(--ink);
+  border-radius: var(--wobble);
+  box-shadow: 5px 5px 0 var(--leopard-base), 5px 5px 0 2px var(--ink);
   animation: pop 0.25s ease-out;
 }
 
-/* ふわっと出てくる動き */
+/* ぽんっと出てくる動き */
 @keyframes pop {
   from {
-    transform: scale(0.85);
+    transform: scale(0.85) rotate(-2deg);
     opacity: 0;
   }
   to {
-    transform: scale(1);
+    transform: scale(1) rotate(0);
     opacity: 1;
   }
 }
 
 .modal-title {
   margin: 0 0 10px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--sub-text);
+  font-family: var(--title-font);
+  font-size: 13px;
+  color: var(--pink);
 }
 
 .modal-message {
   margin: 0 0 22px;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--main-dark);
+  font-size: 18px;
+  color: var(--purple-dark);
   line-height: 1.6;
 }
 
@@ -821,7 +984,7 @@ button:active {
 
 .nickname-choices-title {
   margin: 0 0 8px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--sub-text);
 }
 
@@ -835,18 +998,16 @@ button:active {
 }
 
 .nickname-choice {
-  padding: 5px 14px;
-  border: 2px solid #ffd6ea;
-  border-radius: 999px;
-  background-color: var(--pink-light);
-  color: #d0679d;
-  font-size: 13px;
-  font-weight: 700;
+  padding: 4px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--chip-wobble);
+  background-color: #ffffff;
+  color: var(--ink);
+  font-size: 14px;
 }
 
 .nickname-choice:hover {
-  background-color: var(--pink);
-  color: #ffffff;
+  background-color: var(--marker);
 }
 
 /* ニックネームの入力欄 */
@@ -864,22 +1025,75 @@ button:active {
 
 .modal-btn {
   min-width: 110px;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 999px;
-  font-size: 15px;
-  font-weight: 700;
+  padding: 9px 18px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--btn-wobble);
+  font-family: var(--title-font);
+  font-size: 14px;
 }
 
 .modal-ok {
-  background: linear-gradient(135deg, var(--main), var(--pink));
+  background-color: var(--purple);
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(167, 139, 250, 0.4);
+  box-shadow: 3px 3px 0 var(--leopard-base);
 }
 
 .modal-cancel {
-  background-color: var(--main-light);
-  color: var(--main-dark);
+  background-color: #ffffff;
+  color: var(--ink);
+}
+
+/* ============================================
+   PC用（画面のはばが 1024px 以上のとき）
+   左：入力フォーム ／ 右：一覧・カレンダー・ランキング の2列にする
+   ============================================ */
+@media (min-width: 1024px) {
+  .header {
+    padding: 40px 32px 12px;
+  }
+
+  .header h1 {
+    font-size: 38px;
+  }
+
+  .container {
+    max-width: 1280px;
+    display: grid;
+    grid-template-columns: minmax(380px, 440px) minmax(0, 1fr);
+    gap: 36px;
+    align-items: start;   /* 2列の高さをそろえない（それぞれの中身の高さにする） */
+    padding: 28px 32px 64px;
+  }
+
+  .card {
+    margin-bottom: 0;
+  }
+
+  /* 左の入力フォームは幅がせまいので、ラベルを上・ボタンを下に並べる */
+  .container > .card:first-child .form-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .container > .card:first-child .form-label {
+    width: auto;
+    padding-top: 0;
+  }
+
+  /* 気分ボタンは 4つずつ2段に */
+  #mood-buttons {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  /* 睡眠の質は3つ横に均等に */
+  #sleep-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .save-btn {
+    width: 100%;
+  }
 }
 
 /* ============================================
@@ -887,12 +1101,18 @@ button:active {
    ============================================ */
 @media (max-width: 600px) {
   .header {
-    padding: 20px 12px 6px;
+    padding: 28px 12px 6px;
   }
 
   .header h1 {
-    font-size: 22px;
-    padding: 8px 20px;
+    font-size: 26px;
+  }
+
+  /* テープを小さくして、タイトルにかぶらないように */
+  .header::before {
+    width: 110px;
+    height: 20px;
+    top: 10px;
   }
 
   .container {
@@ -900,8 +1120,7 @@ button:active {
   }
 
   .card {
-    padding: 18px 16px;
-    border-radius: 18px;
+    padding: 24px 16px 18px;
   }
 
   /* ラベルを上、ボタンを下に並べる */
@@ -931,13 +1150,25 @@ button:active {
   }
 
   .sleep-btn {
-    padding: 8px 2px;
-    font-size: 12px;
+    padding: 6px 2px;
+    font-size: 13px;
     white-space: nowrap;
   }
 
+  /* 記録ボタンは、指で押しやすいように横いっぱい */
   .save-btn {
     width: 100%;
+    padding: 12px 16px;
+  }
+
+  /* カードの中を少しつめる */
+  .dream-card {
+    padding: 16px 12px 12px;
+  }
+
+  /* 占いの文字は読みやすい大きさのまま、余白だけつめる */
+  .fortune-text {
+    padding: 7px 9px;
   }
 
   /* カレンダーとランキングを縦に並べる */
@@ -947,16 +1178,5 @@ button:active {
 
   .filter-row select {
     flex: 1;
-  }
-
-  /* 削除ボタンを、メモの下に置く */
-  .dream-memo {
-    padding-right: 0;
-  }
-
-  .delete-btn {
-    position: static;
-    display: block;
-    margin: 10px 0 0 auto;
   }
 }

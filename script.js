@@ -31,9 +31,9 @@ const customOptionsRef = ref(db, "customOptions"); // 自分で追加した選�
 
 // STEP 1：最初から用意しておく選択肢（場所・登場人物・出来事）
 const defaultOptions = {
-    places: ["家", "学校", "職場", "街", "海", "山", "知らない場所", "わからない"],
-    people: ["自分", "家族", "友達", "恋人", "同僚", "有名人", "知らない人", "動物", "わからない"],
-    events: ["追いかけられる", "空を飛ぶ", "落ちる", "迷う", "食べる", "わからない"]
+    places: ["家", "学校", "職場", "街", "海", "山", "知らん場所", "わからん"],
+    people: ["自分", "家族", "友達", "恋人", "同僚", "有名人", "知らん人", "動物", "わからん"],
+    events: ["追いかけられる", "空を飛ぶ", "落ちる", "迷う", "食べる", "わからん"]
 };
 
 // STEP 2：「dreams」と「customOptions」の入れ物を用意する
@@ -289,7 +289,7 @@ document.getElementById("save-btn").addEventListener("click", async function () 
 
     // 気分が選ばれていなかったら、お知らせして止める
     if (selectedMood === "") {
-        showAlert("夢の気分を選んでね");
+        showAlert("夢の気分を選んでな");
         return;
     }
 
@@ -327,7 +327,7 @@ document.getElementById("save-btn").addEventListener("click", async function () 
         viewPerson = "me";    // 自分の記録が見えるように「自分」に切りかえる
         await push(dreamsRef, dream);
         resetForm();   // 記録できたら、入力欄を空に戻す
-        showAlert(isNoDream ? "記録しました 💤" : "記録しました 🌙");
+        showAlert(isNoDream ? "記録しました 💤" : "記録したで");
     } catch (error) {
         console.error(error);
         showAlert("保存できませんでした…（コンソールを見てね）");
@@ -445,8 +445,8 @@ function renderList() {
       </div>
       <div class="dream-tags">${tagsHtml}</div>
       <p class="dream-memo">${escapeHtml(dream.memo) || "（メモなし）"}</p>
-      <button type="button" class="fortune-btn">🔮 占う</button>
-      <p class="fortune-text"></p>
+      <button type="button" class="fortune-btn">🔮 ${dream.fortune ? "もう一度占う" : "占う"}</button>
+      <p class="fortune-text">${escapeHtml(dream.fortune || "")}</p>
       <button type="button" class="delete-btn">削除</button>
     `;
         }
@@ -460,7 +460,7 @@ function renderList() {
         }
 
         deleteBtn.addEventListener("click", function () {
-            showConfirm("この夢の記録を削除しますか？", async function () {
+            showConfirm("この夢の記録、ほんまに削除してええの？", async function () {
                 await remove(ref(db, "dreams/" + dream.id));
             });
         });
@@ -474,10 +474,20 @@ function renderList() {
                 fortuneText.textContent = "🔮 占い中…";   // 待っている間の表示
                 try {
                     const prompt = makeFortunePrompt(dream);
-                    fortuneText.textContent = await askGemini(prompt);
+                    const result = await askGemini(prompt);
+                    fortuneText.textContent = result;
+
+                    // 占いの結果を、その夢の記録の中に「fortune」として保存する
+                    // （保存すると onValue が動いて一覧が作り直され、ボタンが「もう一度占う」になる）
+                    await set(ref(db, "dreams/" + dream.id + "/fortune"), result);
                 } catch (error) {
                     console.error(error);
-                    fortuneText.textContent = "占いに失敗しました。もう一度押してみてください。";
+                    if (error.status === 429) {
+                        // 無料で使える回数をこえたとき
+                        fortuneText.textContent = "おばちゃん、ちょっと占いすぎて休憩中や…。しばらくしてから、また来てな！";
+                    } else {
+                        fortuneText.textContent = "占いに失敗しました。もう一度押してみてください。";
+                    }
                 }
                 fortuneBtn.disabled = false;
             });
@@ -667,16 +677,32 @@ document.getElementById("weather-select").addEventListener("change", function ()
     renderAllRankings();
 });
 
-//カレンダーを作る
+// カレンダーを作る（上：表示している月 ／ 下：その1か月前）
 function renderCalendar() {
-    const calendar = document.getElementById("dream-calendar");
+    // 上のカレンダー：◀ ▶ で選んでいる月
+    drawCalendar(calYear, calMonth, "dream-calendar", "calendar-title");
+
+    // 下のカレンダー：その1か月前（1月の前は、前の年の12月）
+    let prevYear = calYear;
+    let prevMonth = calMonth - 1;
+    if (prevMonth === 0) {
+        prevMonth = 12;
+        prevYear--;
+    }
+    drawCalendar(prevYear, prevMonth, "prev-calendar", "prev-calendar-title");
+}
+
+// 1か月分のカレンダーを、指定した場所に作る
+// year・month：作る年と月 ／ calendarId・titleId：カレンダーとタイトルを入れる場所の id
+function drawCalendar(year, month, calendarId, titleId) {
+    const calendar = document.getElementById(calendarId);
     calendar.innerHTML = "";
 
     // タイトル（今の年じゃないときもわかるように、年も表示する）
-    document.getElementById("calendar-title").textContent = `${calYear}年${calMonth}月の夢カレンダー`;
+    document.getElementById(titleId).textContent = `${year}年${month}月の夢カレンダー`;
 
-    const firstDay = new Date(calYear, calMonth - 1, 1).getDay();   // 1日の曜日
-    const lastDate = new Date(calYear, calMonth, 0).getDate();      // 月の最後の日
+    const firstDay = new Date(year, month - 1, 1).getDay();   // 1日の曜日
+    const lastDate = new Date(year, month, 0).getDate();      // 月の最後の日
 
     // ① 1日の曜日の数だけ、空きマスを入れる
     for (let i = 0; i < firstDay; i++) {
@@ -688,7 +714,7 @@ function renderCalendar() {
     // ② 1日〜最後の日までのマスを入れる
     for (let d = 1; d <= lastDate; d++) {
         // その日の日付を "2026-11-05" の形にする（STEP 3 と同じ）
-        const dateText = calYear + "-" + String(calMonth).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+        const dateText = year + "-" + String(month).padStart(2, "0") + "-" + String(d).padStart(2, "0");
 
         // ③ その日の夢を探す（「みんな」のときは、同じ日に何人もいることがある）
         const dayDreams = getViewDreams().filter(function (x) {
@@ -896,8 +922,6 @@ function weatherIcon(code) {
 }
 
 
-// 試しに呼んでみる
-await getWeather("2026-11-20");
 
 
 //STEP 15：Geminiで夢占い
@@ -918,6 +942,13 @@ async function askGemini(text){
             }
         })
     });
+    // うまくいかなかったとき（429：回数オーバー など）は、エラーとして知らせる
+    if (!response.ok) {
+        const error = new Error("Gemini のエラー：" + response.status);
+        error.status = response.status;   // あとで「429 かどうか」を見分けるために番号を持たせる
+        throw error;
+    }
+
     const data = await response.json();
     return data.candidates[0].content.parts[0].text;
 }
